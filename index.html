@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Christmas Wishes</title>
+<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--card:#13131f;--red:#e63950;--green:#2fbf71;--gold:#ffd166;--tx:#f4f4f8;--mut:#9a9ab0}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(120deg,#080810,#1b0b24,#0a1c17,#080810);background-size:300% 300%;animation:bg 18s ease infinite;color:var(--tx);font-family:Poppins,system-ui,sans-serif;text-align:center;overflow-x:hidden}
+@keyframes bg{50%{background-position:100% 50%}}
+h1,h2{font-family:'Mountains of Christmas',cursive;margin:0}
+h1{font-size:2.8rem;padding:16px 8px 0;background:linear-gradient(90deg,#ffd166,#ff4d6d,#2fbf71,#ffd166);background-size:300%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:sh 6s linear infinite}
+@keyframes sh{to{background-position:300%}}
+h2{font-size:1.8rem;color:var(--gold);margin-bottom:10px;text-align:center}
+.sub{color:var(--mut);margin:2px 8px 6px;font-size:.85rem}
+#days{display:inline-block;background:#e6395022;border:1px solid var(--red);border-radius:99px;padding:5px 16px;font-weight:600;margin:6px 0}
+#c{display:block;margin:0 auto;touch-action:pan-y}
+#cap{color:var(--gold);font-family:'Mountains of Christmas',cursive;font-size:1.4rem;min-height:30px}
+#snow{position:fixed;inset:0;pointer-events:none;z-index:5}
+section{max-width:520px;margin:18px auto;padding:20px;background:var(--card);border:1px solid #26263a;border-radius:20px;text-align:left}
+label{display:block;font-size:.8rem;color:var(--mut);margin:12px 0 4px}
+input,textarea{width:100%;padding:12px;border-radius:12px;border:1px solid #2c2c42;background:#0b0b14;color:var(--tx);font:inherit}
+input:focus,textarea:focus{outline:2px solid var(--gold)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{width:auto;margin:0;padding:8px 14px;border-radius:99px;background:#1b1b2b;border:1px solid #2c2c42;color:var(--tx);font-size:.82rem;font-weight:400;cursor:pointer}
+.chip.on{background:var(--gold);color:#222;border-color:var(--gold);font-weight:600}
+button{width:100%;margin-top:14px;padding:13px;border:0;border-radius:12px;background:linear-gradient(90deg,#e63950,#c1243b);color:#fff;font:600 1rem Poppins,sans-serif;cursor:pointer}
+button.g{background:linear-gradient(90deg,#2fbf71,#1f9d55)}
+.row{display:flex;gap:8px;max-width:520px;margin:8px auto;padding:0 12px}.row button{margin-top:4px}
+.greet{background:linear-gradient(135deg,#7a1020,#12522f);border:2px solid var(--gold);border-radius:18px;padding:20px;text-align:center;box-shadow:0 0 30px #ffd16633;margin-top:12px}
+.greet h3{font-family:'Mountains of Christmas',cursive;font-size:1.7rem;margin:0 0 8px;color:var(--gold)}
+.greet q{display:block;font-size:1.05rem;margin:10px 0;font-style:italic}
+.tag{display:inline-block;background:#00000055;border-radius:99px;padding:4px 12px;font-size:.8rem;margin:2px}
+.wall{display:grid;gap:10px}
+.note{background:#1b1b2b;border-left:4px solid var(--red);border-radius:12px;padding:12px}
+.note b{color:var(--gold)}
+.win{display:flex;justify-content:space-between;background:#1b1b2b;border-radius:12px;padding:12px;margin-top:8px;animation:pop .5s}
+.win span{color:var(--gold)}
+@keyframes pop{from{transform:scale(.7);opacity:0}}
+#spin{font-family:'Mountains of Christmas',cursive;font-size:2rem;text-align:center;color:var(--gold);min-height:46px}
+small{color:var(--mut)}
+</style>
+</head>
+<body>
+<canvas id="snow"></canvas>
+<h1>Merry Christmas</h1>
+<div id="days"></div>
+<p class="sub">Touch the dots and play with them. Press the music button and watch the snowman dance.</p>
+<canvas id="c"></canvas>
+<div id="cap"></div>
+<div class="row"><button id="music" class="g">Play music</button><button id="next">Next scene</button></div>
+
+<section id="inbox" hidden>
+  <h2>A wish for you</h2>
+  <div id="inboxCard"></div>
+</section>
+
+<section>
+  <h2>Make a wish</h2>
+  <label>Your username</label><input id="me" placeholder="@yourname" maxlength="20">
+  <label>Send to (friend's username)</label><input id="to" placeholder="@friend" maxlength="20">
+  <label>Your wish</label><textarea id="wish" rows="3" placeholder="Write something warm..." maxlength="200"></textarea>
+  <label>Gift you want</label><div class="chips" id="gifts"></div>
+  <label>Gift plan (demo only, no real payment yet)</label><div class="chips" id="plans"></div>
+  <button id="send">Create my wish card</button>
+  <div id="out"></div>
+</section>
+
+<section>
+  <h2>My inbox</h2>
+  <small id="inboxNote">Enter your username to see wishes your friends sent you.</small>
+  <label>Your username</label><input id="meInbox" placeholder="@yourname" maxlength="20">
+  <button id="openInbox" class="g">Open my inbox</button>
+  <div class="wall" id="mail" style="margin-top:12px"></div>
+</section>
+
+<section>
+  <h2>Sent from this device</h2>
+  <div class="wall" id="list"></div>
+</section>
+
+<section>
+  <h2>Lucky draw</h2>
+  <small>One username per line. Six winners are picked at random.</small>
+  <textarea id="names" rows="5" placeholder="@riya&#10;@sam&#10;@john"></textarea>
+  <button id="loadu" hidden>Load all registered users</button>
+  <button class="g" id="draw">Pick 6 winners</button>
+  <div id="spin"></div><div id="winners"></div>
+</section>
+<p><small>Made with love for Christmas</small></p>
+
+<script>
+// ===== Countdown =====
+(function(){const n=new Date();let y=n.getFullYear(),t=new Date(y,11,25);if(n>new Date(y,11,25,23,59))t=new Date(y+1,11,25);
+ const d=Math.ceil((t-n)/864e5);document.getElementById('days').textContent=d<=0?'Merry Christmas today!':d+' days to Christmas'})();
+
+// ===== Scenes: each picture is drawn in parts. Every part gets its own dance move. =====
+const O=document.createElement('canvas');O.width=O.height=300;const o=O.getContext('2d',{willReadFrequently:true});
+const F=(col,fn)=>{o.fillStyle=col;o.beginPath();fn();o.fill()};
+const ST=(col,w,fn)=>{o.strokeStyle=col;o.lineWidth=w;o.beginPath();fn();o.stroke()};
+const poly=p=>p.forEach((q,i)=>i?o.lineTo(q[0],q[1]):o.moveTo(q[0],q[1]));
+const circ=(x,y,r)=>o.arc(x,y,r,0,7),ell=(x,y,a,b,r)=>o.ellipse(x,y,a,b,r||0,0,7);
+const S1=b=>Math.sin(b*Math.PI),bob=(b,E)=>-Math.abs(S1(b))*7*E;
+const bauA=[[130,95,'#ff4d6d'],[110,150,'#5ec8ff'],[140,190,'#ffd166'],[200,225,'#5ec8ff']];
+const bauB=[[172,110,'#ffd166'],[185,160,'#ff4d6d'],[95,225,'#ffd166'],[150,222,'#ff4d6d']];
+const spark=[[60,90],[245,100],[50,235],[255,225]].map((s,i)=>({p:s,d(){F('#fff3b0',()=>poly([[s[0],s[1]-16],[s[0]+5,s[1]-5],[s[0]+16,s[1]],[s[0]+5,s[1]+5],[s[0],s[1]+16],[s[0]-5,s[1]+5],[s[0]-16,s[1]],[s[0]-5,s[1]-5]]))},m:b=>{const k=1+.5*Math.abs(Math.sin(b*Math.PI+i));return{sx:k,sy:k}}}));
+const SCENES=[
+{n:'Dancing snowman',parts:[
+ {p:[150,285],d(){F('#fff',()=>circ(150,225,62));F('#fff',()=>circ(150,145,45));[[150,150,'#ff4d6d'],[150,172,'#5ec8ff'],[150,194,'#ffd166']].forEach(b=>F(b[2],()=>circ(b[0],b[1],5)))},m:(b,E)=>({dy:bob(b,E),sy:1+.02*E*Math.cos(b*6.283)})},
+ {p:[150,118],d(){F('#fff',()=>circ(150,85,33));F('#e63950',()=>o.rect(112,46,76,9));F('#e63950',()=>o.rect(124,12,52,36));F('#ffd166',()=>o.rect(124,36,52,7));
+   F('#8fd3ff',()=>circ(139,78,4));F('#8fd3ff',()=>circ(161,78,4));F('#ff8c1a',()=>poly([[150,86],[150,94],[186,92]]));
+   [[134,99],[141,104],[150,106],[159,104],[166,99]].forEach(d=>F('#ff4d6d',()=>circ(d[0],d[1],2.5)));F('#2fbf71',()=>o.roundRect(112,112,76,14,7))},m:(b,E)=>({r:S1(b)*.16*E,dy:bob(b,E)*1.4})},
+ {p:[172,122],d(){F('#e63950',()=>o.rect(165,120,16,42))},m:(b,E)=>({r:Math.sin(b*Math.PI+1)*.5*E,dy:bob(b,E)*1.2})},
+ {p:[108,142],d(){ST('#c68b59',6,()=>{o.moveTo(108,140);o.lineTo(55,110);o.moveTo(70,118);o.lineTo(62,95)})},m:(b,E)=>({r:S1(b)*.7*E,dy:bob(b,E)})},
+ {p:[192,142],d(){ST('#c68b59',6,()=>{o.moveTo(192,140);o.lineTo(245,110);o.moveTo(230,118);o.lineTo(238,95)})},m:(b,E)=>({r:-S1(b)*.7*E,dy:bob(b,E)})}]},
+{n:'Twinkling tree',parts:[
+ {d(){F('#1f9d55',()=>poly([[150,130],[55,245],[245,245]]));F('#26b862',()=>poly([[150,82],[75,180],[225,180]]));F('#2fd172',()=>poly([[150,38],[100,118],[200,118]]));F('#a5703f',()=>o.rect(133,245,34,38))}},
+ {p:[150,26],d(){F('#ffd166',()=>poly([...Array(10)].map((_,i)=>{const a=-1.5708+i*.6283,r=i%2?9:20;return[150+Math.cos(a)*r,26+Math.sin(a)*r]})))},m:(b,E)=>{const s=1+.3*E*Math.abs(S1(b));return{sx:s,sy:s}}},
+ {d(){bauA.forEach(q=>F(q[2],()=>circ(q[0],q[1],7)))},m:(b,E)=>({dy:S1(b)*3*E})},
+ {d(){bauB.forEach(q=>F(q[2],()=>circ(q[0],q[1],7)))},m:(b,E)=>({dy:-S1(b)*3*E})},
+ {d(){F('#e63950',()=>o.rect(40,250,50,40));F('#ffd166',()=>o.rect(62,250,6,40));F('#ffd166',()=>o.rect(40,266,50,6))},m:(b,E)=>({dy:-Math.abs(S1(b))*8*E})},
+ {d(){F('#5ec8ff',()=>o.rect(210,258,48,32));F('#ffd166',()=>o.rect(231,258,6,32));F('#ffd166',()=>o.rect(210,271,48,6))},m:(b,E)=>({dy:-Math.abs(Math.cos(b*Math.PI))*8*E})}]},
+{n:'Surprise gift',parts:[
+ {d(){F('#e63950',()=>o.rect(80,176,140,100));F('#ffd166',()=>o.rect(144,176,12,100))}},
+ {p:[150,176],d(){F('#ff4d6d',()=>o.rect(70,142,160,36));F('#ffd166',()=>o.rect(144,142,12,36))},m:(b,E)=>({dy:-Math.max(0,S1(b))*20*E,r:S1(b)*.05*E})},
+ {p:[150,138],d(){ST('#ffd166',10,()=>{o.ellipse(122,122,26,14,-.5,0,7);o.moveTo(202,122);o.ellipse(178,122,26,14,.5,0,7)});F('#ffd166',()=>circ(150,136,10))},m:(b,E)=>({dy:-Math.max(0,S1(b))*20*E,r:Math.sin(b*6.283)*.08*E})},
+ ...spark]},
+{n:'Jingle bell',parts:[
+ {p:[150,55],d(){F('#ffd166',()=>{o.moveTo(95,215);o.bezierCurveTo(95,150,105,70,150,70);o.bezierCurveTo(195,70,205,150,205,215);o.lineTo(225,232);o.lineTo(75,232);o.closePath()});F('#fff3b0',()=>ell(128,140,8,40))},m:(b,E)=>({r:S1(b)*.35*E})},
+ {p:[150,55],d(){F('#ff8c1a',()=>circ(150,248,13))},m:(b,E)=>({r:Math.sin(b*Math.PI-.8)*.5*E})},
+ {d(){F('#e63950',()=>circ(132,52,13));F('#e63950',()=>circ(168,52,13));F('#ffd166',()=>circ(150,54,8));
+   F('#2fbf71',()=>ell(112,40,24,9,-.5));F('#2fbf71',()=>ell(188,40,24,9,.5));F('#ff4d6d',()=>circ(150,36,5));F('#ff4d6d',()=>circ(160,40,5))}}]},
+{n:'Snowflake',parts:[
+ {p:[150,150],d(){ST('#8fd3ff',5,()=>{for(let i=0;i<6;i++){const a=i*1.0472,c=Math.cos(a),s=Math.sin(a);o.moveTo(150,150);o.lineTo(150+c*110,150+s*110);
+    [55,80].forEach(d=>[-.7,.7].forEach(da=>{o.moveTo(150+c*d,150+s*d);o.lineTo(150+c*d+Math.cos(a+da)*26,150+s*d+Math.sin(a+da)*26)}))}});
+   F('#fff',()=>circ(150,150,13));for(let i=0;i<6;i++)F('#fff',()=>circ(150+Math.cos(i*1.0472)*110,150+Math.sin(i*1.0472)*110,6))},
+  m:(b,E)=>{const k=1+.07*E*Math.sin(b*6.283);return{r:b*.12,sx:k,sy:k}}}]}];
+
+// ===== Dots engine =====
+const c=document.getElementById('c'),x=c.getContext('2d');
+const W=c.width=c.height=Math.min(innerWidth-16,500),K=W/300,N=950,CS=20,SCENE_TIME=11;
+const P=[...Array(N)].map(()=>({bx:Math.random()*W,by:Math.random()*W,ph:Math.random()*6,c:'#fff',ox:0,oy:0,j:0}));
+let sc=0,t0=performance.now(),first=true,cur=SCENES[0],ptr=null,T0=0,playing=false;
+function setScene(i){
+  cur=SCENES[i];$('cap').textContent=cur.n;const pool=[];
+  cur.parts.forEach((pt,j)=>{o.clearRect(0,0,300,300);pt.d();const d=o.getImageData(0,0,300,300).data;
+    for(let y=0;y<300;y+=2)for(let xx=0;xx<300;xx+=2){const k=(y*300+xx)*4;if(d[k+3]>200)pool.push({x:xx,y,c:`rgb(${d[k]},${d[k+1]},${d[k+2]})`,j})}});
+  for(let i=pool.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[pool[i],pool[j]]=[pool[j],pool[i]]}
+  P.forEach((q,k)=>{const a=pool[k%pool.length];q.sx=q.bx;q.sy=q.by;q.ox=a.x;q.oy=a.y;q.j=a.j;q.c=a.c});
+}
+function $(id){return document.getElementById(id)}
+setScene(0);
+c.addEventListener('pointermove',e=>{const r=c.getBoundingClientRect();ptr=[e.clientX-r.left,e.clientY-r.top]});
+c.addEventListener('pointerdown',e=>{const r=c.getBoundingClientRect();ptr=[e.clientX-r.left,e.clientY-r.top]});
+c.addEventListener('pointerleave',()=>ptr=null);c.addEventListener('pointerup',()=>ptr=null);
+$('next').onclick=()=>{t0=0};
+function frame(now){
+  let el=(now-t0)/1000;
+  if(el>SCENE_TIME){sc=(sc+1)%SCENES.length;setScene(sc);t0=now;el=0;first=false}
+  const u=Math.min(1,el/4),p=1-Math.pow(1-u,3),Lk=first?p:.3+.7*p,D=5+10*Lk,b=(now-T0)/500,E=playing?1.4:.9;
+  const M=cur.parts.map(pt=>{const m=pt.m?pt.m(b,E):{},r=m.r||0,pp=pt.p||[150,150];return{px:pp[0],py:pp[1],c:Math.cos(r),s:Math.sin(r),sx:m.sx||1,sy:m.sy||1,dx:m.dx||0,dy:m.dy||0}});
+  x.globalCompositeOperation='source-over';x.clearRect(0,0,W,W);x.globalCompositeOperation='lighter';
+  const g=new Map();
+  P.forEach((q,i)=>{
+    const m=M[q.j],a=(q.ox-m.px)*m.sx,d=(q.oy-m.py)*m.sy;
+    const tx=(m.px+a*m.c-d*m.s+m.dx)*K,ty=(m.py+a*m.s+d*m.c+m.dy)*K;
+    q.bx=q.sx+(tx-q.sx)*p;q.by=q.sy+(ty-q.sy)*p;
+    q.x=q.bx+Math.sin(now/300+q.ph)*1.1;q.y=q.by+Math.cos(now/300+q.ph)*1.1;
+    if(ptr){const dx=q.x-ptr[0],dy=q.y-ptr[1],dd=Math.hypot(dx,dy);if(dd<70&&dd>0){const f=(1-dd/70)*40;q.x+=dx/dd*f;q.y+=dy/dd*f}}
+    const kk=((q.x/CS|0)+2)*100+((q.y/CS|0)+2);(g.get(kk)||g.set(kk,[]).get(kk)).push(i);
+  });
+  x.lineWidth=.7;
+  P.forEach((q,i)=>{
+    const ci=(q.x/CS|0)+2,cj=(q.y/CS|0)+2;let n=0;
+    for(let a=-1;a<2&&n<6;a++)for(let bb=-1;bb<2&&n<6;bb++){
+      const l=g.get((ci+a)*100+cj+bb);if(!l)continue;
+      for(const j of l){if(j<=i)continue;const r=P[j],dx=q.x-r.x,dy=q.y-r.y,d=Math.hypot(dx,dy);
+        if(d<D){x.strokeStyle=q.c;x.globalAlpha=.55*Lk*(1-d/D);x.beginPath();x.moveTo(q.x,q.y);x.lineTo(r.x,r.y);x.stroke();if(++n>=6)break}}
+    }
+  });
+  x.globalAlpha=1;P.forEach(q=>{x.fillStyle=q.c;x.fillRect(q.x-1.1,q.y-1.1,2.5,2.5)});
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+// ===== Music: Jingle Bells (public domain), made with the browser's own sound engine, no files =====
+const FQ={C4:261.63,D4:293.66,E4:329.63,F4:349.23,G4:392};
+const MEL='E4 1,E4 1,E4 2,E4 1,E4 1,E4 2,E4 1,G4 1,C4 1.5,D4 .5,E4 4,F4 1,F4 1,F4 1.5,F4 .5,F4 1,E4 1,E4 1,E4 .5,E4 .5,E4 1,D4 1,D4 1,E4 1,D4 2,G4 2'.split(',').map(s=>{const a=s.split(' ');return[FQ[a[0]],+a[1]]});
+let ac,mt;
+function tone(f,t,d,v){const o1=ac.createOscillator(),g=ac.createGain();o1.type='triangle';o1.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+d);o1.connect(g);g.connect(ac.destination);o1.start(t);o1.stop(t+d+.05);}
+function kick(t){const o1=ac.createOscillator(),g=ac.createGain();o1.frequency.setValueAtTime(150,t);o1.frequency.exponentialRampToValueAtTime(40,t+.15);g.gain.setValueAtTime(.3,t);g.gain.exponentialRampToValueAtTime(.001,t+.2);o1.connect(g);g.connect(ac.destination);o1.start(t);o1.stop(t+.25)}
+function loop(t){let tt=t;MEL.forEach(m=>{tone(m[0],tt,m[1]*.45,.14);tone(m[0]*2,tt,m[1]*.2,.04);tt+=m[1]*.5});
+  for(let i=0;i<32;i++)kick(t+i*.5);mt=setTimeout(()=>loop(t+16),(t+16-ac.currentTime-.3)*1000)}
+$('music').onclick=()=>{
+  if(playing){clearTimeout(mt);ac.close();playing=false;$('music').textContent='Play music';return}
+  ac=new (window.AudioContext||window.webkitAudioContext)();const t=ac.currentTime+.1;T0=performance.now()+100;playing=true;loop(t);$('music').textContent='Stop music';
+};
+
+// ===== Snow and confetti =====
+const s=$('snow'),sx=s.getContext('2d');let SW,SH;
+function rs(){SW=s.width=innerWidth;SH=s.height=innerHeight}rs();addEventListener('resize',rs);
+const FL=Array.from({length:60},()=>({x:Math.random()*SW,y:Math.random()*SH,r:Math.random()*2+1,v:Math.random()+.5})),BP=[];
+function burst(){for(let i=0;i<110;i++){const a=Math.random()*6.283,v=Math.random()*8+2;BP.push({x:SW/2,y:SH/2,vx:Math.cos(a)*v,vy:Math.sin(a)*v-4,c:`hsl(${Math.random()*360},90%,60%)`,l:100})}}
+(function sn(){sx.clearRect(0,0,SW,SH);sx.fillStyle='#fff';FL.forEach(f=>{f.y+=f.v;f.x+=Math.sin(f.y/30)*.4;if(f.y>SH){f.y=-5;f.x=Math.random()*SW}sx.beginPath();sx.arc(f.x,f.y,f.r,0,7);sx.fill()});
+  for(let i=BP.length-1;i>=0;i--){const q=BP[i];q.x+=q.vx;q.y+=q.vy;q.vy+=.25;q.vx*=.99;q.l--;sx.fillStyle=q.c;sx.fillRect(q.x,q.y,5,5);if(q.l<=0)BP.splice(i,1)}
+  requestAnimationFrame(sn)})();
+
+// ===== Shared wishes via Firebase Realtime Database (free). Paste your database URL below. =====
+const FB='';   // example: 'https://my-xmas-default-rtdb.firebaseio.com'
+const key=u=>u.toLowerCase().replace(/[^a-z0-9_]/g,'').slice(0,20);
+async function api(path,method,body){const r=await fetch(FB.replace(/\/$/,'')+path+'.json',{method,body:body?JSON.stringify(body):undefined});if(!r.ok)throw 0;return r.json()}
+const enc=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o)))),dec=s=>JSON.parse(decodeURIComponent(escape(atob(s))));
+const esc=s=>String(s).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
+function chips(id,arr){let v=arr[0];const el=$(id);
+  arr.forEach((t,i)=>{const b=document.createElement('button');b.type='button';b.className='chip'+(i?'':' on');b.textContent=t;
+    b.onclick=()=>{v=t;[...el.children].forEach(x=>x.classList.remove('on'));b.classList.add('on')};el.appendChild(b)});
+  return()=>v}
+const gift=chips('gifts',['Chocolate box','Book','Hoodie','Headphones','Gift card','Surprise box']);
+const plan=chips('plans',['Free wish','Gift Box monthly','Santa Pass yearly']);
+const load=()=>{try{return JSON.parse(localStorage.getItem('wishes')||'[]')}catch(e){return[]}};
+const save=a=>{try{localStorage.setItem('wishes',JSON.stringify(a))}catch(e){}};
+const card=w=>`<div class="greet"><h3>Merry Christmas, ${esc(w.to)}</h3>from <b>${esc(w.me)}</b><q>${esc(w.wish)}</q><span class="tag">Gift: ${esc(w.gift)}</span><span class="tag">${esc(w.plan)}</span></div>`;
+function render(){const a=load();
+  $('list').innerHTML=a.length?a.map(w=>`<div class="note"><b>${esc(w.me)}</b> to <b>${esc(w.to)}</b><br>${esc(w.wish)}<br><small>${esc(w.gift)}</small></div>`).join(''):'<small>No wishes yet. Make the first one.</small>'}
+$('send').onclick=async()=>{
+  const w={me:$('me').value.trim(),to:$('to').value.trim(),wish:$('wish').value.trim(),gift:gift(),plan:plan(),t:Date.now()};
+  if(!key(w.me)||!key(w.to)||!w.wish){alert('Please fill your username, your friend and the wish.');return}
+  let sent='';
+  if(FB){try{await api('/inbox/'+key(w.to),'POST',w);await api('/users/'+key(w.me),'PUT',w.me);
+    sent=`<p class="tag">Delivered. ${esc(w.to)} will see it in My inbox.</p>`}catch(e){sent='<p class="tag">Could not reach the server. Use the link below.</p>'}}
+  const a=load();a.unshift(w);save(a);render();burst();
+  const url=location.origin+location.pathname+'#'+enc(w);
+  $('out').innerHTML=card(w)+sent+`<label>Or share this link with ${esc(w.to)}</label><input id="lnk" readonly value="${url}">
+   <div style="display:flex;gap:8px"><button id="cp" class="g">Copy / Share</button><button id="wa">WhatsApp</button></div>`;
+  $('cp').onclick=async()=>{try{if(navigator.share){await navigator.share({title:'A Christmas wish for you',text:w.me+' sent you a wish!',url});return}}catch(e){}
+    $('lnk').select();try{await navigator.clipboard.writeText(url)}catch(e){document.execCommand('copy')}$('cp').textContent='Copied'};
+  $('wa').onclick=()=>open('https://wa.me/?text='+encodeURIComponent(w.me+' sent you a Christmas wish! Open it: '+url));
+  const n=$('names');if(!n.value.includes(w.me))n.value+=(n.value?'\n':'')+w.me;
+};
+let timer;
+async function loadMail(){
+  const u=key($('meInbox').value);if(!u)return;
+  try{const d=await api('/inbox/'+u,'GET')||{};const a=Object.values(d).sort((x,y)=>y.t-x.t);
+    $('mail').innerHTML=a.length?a.map(card).join(''):'<small>No wishes yet. Check again soon.</small>'}
+  catch(e){$('mail').innerHTML='<small>Could not load. Check your connection.</small>'}
+}
+if(!FB)$('inboxNote').textContent='Shared inbox is not connected yet. Wish links still work.';
+try{$('meInbox').value=localStorage.getItem('u')||''}catch(e){}
+$('openInbox').onclick=()=>{if(!FB){alert('Add the Firebase URL in index.html first.');return}
+  try{localStorage.setItem('u',$('meInbox').value)}catch(e){}
+  loadMail();clearInterval(timer);timer=setInterval(loadMail,15000)};
+if(FB&&$('meInbox').value){loadMail();timer=setInterval(loadMail,15000)}
+if(FB){$('loadu').hidden=false;$('loadu').onclick=async()=>{try{const d=await api('/users','GET')||{};$('names').value=Object.values(d).join('\n')}catch(e){alert('Could not load users.')}}}
+function openInbox(){const h=location.hash.slice(1);if(!h)return;
+  try{const w=dec(h);$('inbox').hidden=false;
+    $('inboxCard').innerHTML=card(w)+'<button id="back">Send a wish back</button>';
+    $('back').onclick=()=>{$('to').value=w.me;$('me').value=w.to;$('wish').focus()};
+    $('inbox').scrollIntoView({behavior:'smooth'});setTimeout(burst,600)}catch(e){}}
+render();openInbox();addEventListener('hashchange',openInbox);
+
+// ===== Lucky draw =====
+const prizes=['Headphones','Book voucher','Chocolate box','Hoodie','Game card','Gift mug'];
+const rnd=n=>{const u=new Uint32Array(1);crypto.getRandomValues(u);return u[0]%n};
+$('draw').onclick=()=>{
+  const names=[...new Set($('names').value.split('\n').map(s=>s.trim()).filter(Boolean))];
+  if(names.length<2){alert('Add at least 2 usernames.');return}
+  $('winners').innerHTML='';const pool=names.slice();
+  const iv=setInterval(()=>$('spin').textContent=names[rnd(names.length)],70);
+  setTimeout(()=>{clearInterval(iv);$('spin').textContent='';burst();
+    for(let i=pool.length-1;i>0;i--){const j=rnd(i+1);[pool[i],pool[j]]=[pool[j],pool[i]]}
+    pool.slice(0,6).forEach((n,i)=>setTimeout(()=>$('winners').insertAdjacentHTML('beforeend',`<div class="win"><b>${i+1}. ${esc(n)}</b><span>${prizes[i]}</span></div>`),i*450))},2000);
+};
+</script>
+</body>
+</html>
